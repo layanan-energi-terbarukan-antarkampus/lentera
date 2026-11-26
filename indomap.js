@@ -212,8 +212,10 @@ function renderIndoMap(){
   g+=`</g><text x="${IX+16}" y="${IY+24}" font-size="13" font-weight="500" fill="#FCFDFC" style="font-family:var(--f-display)">${S0.isl.name}</text><text x="${IX+IW-16}" y="${IY+24}" text-anchor="end" font-size="9.5" fill="#BCBFB7">PROVINSI - IBU KOTA - KAMPUS</text></g>`;
   // callouts
   ISLANDS.forEach(isl=>{ const st=islandStats(isl.id), [ax,ay]=pj(isl.anchor[0],isl.anchor[1]), [lx,ly]=isl.label, top=ly<300, on=isl.id===sel;
-    const ty=top? ly : ly-18, ey=top? ly+18 : ly-36;
-    g+=`<g class="im-call${on?" on":""}" data-isl="${isl.id}" role="button" tabindex="-1"><polyline points="${ax.toFixed(1)},${ay.toFixed(1)} ${ax.toFixed(1)},${ey} ${lx},${ey}" fill="none" stroke="#FCFDFC" stroke-width="1" opacity="${on?1:.75}"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${on?5:4}" fill="#FCFDFC"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${on?10:8}" fill="none" stroke="#FCFDFC" stroke-opacity=".5"/><circle cx="${lx}" cy="${ey}" r="2.5" fill="#FCFDFC"/>
+    const ty=top? ly : ly-18, ey=top? ly+30 : ly-40;
+    const statTxt=`${nf(st.t)} PT - ${st.n} PTN / ${nf(st.s)} PTS`, tw=8+Math.max(isl.name.length*10, statTxt.length*6.6);
+    const x1=Math.min(lx,ax), x2=Math.max(ax,lx+tw);
+    g+=`<g class="im-call${on?" on":""}" data-isl="${isl.id}" role="button" tabindex="-1"><g fill="none" stroke="#FCFDFC" stroke-width="1" opacity="${on?1:.6}"><line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${ax.toFixed(1)}" y2="${ey}"/><line x1="${x1.toFixed(1)}" y1="${ey}" x2="${x2.toFixed(1)}" y2="${ey}"/></g><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${on?5:4}" fill="#FCFDFC"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${on?10:8}" fill="none" stroke="#FCFDFC" stroke-opacity=".5"/><circle cx="${x1.toFixed(1)}" cy="${ey}" r="2.5" fill="#FCFDFC"/>
       <text x="${lx+8}" y="${ty}" font-size="18" fill="${on?"#AED458":"#FCFDFC"}" style="font-family:var(--f-display);font-weight:500;letter-spacing:-.01em">${isl.name}</text>
       <text x="${lx+8}" y="${ty+18}" font-size="11.5" fill="#ECE8DE" class="tnum">${nf(st.t)} PT - ${st.n} PTN / ${nf(st.s)} PTS</text></g>`; });
   // pager

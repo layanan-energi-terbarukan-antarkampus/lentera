@@ -324,7 +324,7 @@ function renderKeuangan(){
   const evs=Object.keys(CONTRACTS).map(k=>[k,contractEval(k,r)]).sort((x,y)=>y[1].ulmNPV-x[1].ulmNPV), mx=Math.max(...evs.map(e=>Math.abs(e[1].ulmNPV)))||1;
   $("#bCtr").innerHTML=badge(ST.SIM,"calc:esco");
   $("#finCtr").innerHTML=`<div class="hbars">${evs.map(([k,e])=>`<div class="hb ${k===S.contract?"sel":""}"><span>${CONTRACTS[k].short}${CONTRACTS[k].ok?"":" *"}</span><div class="bar" style="height:9px"><i style="width:${Math.abs(e.ulmNPV)/mx*100}%;background:${k===S.contract?"#AED458":"#5F8F4A"};${CONTRACTS[k].ok?"":"opacity:.5"}"></i></div><span class="v ${e.ulmNPV<0?"neg":""}">${rp(e.ulmNPV)}</span></div>`).join("")}</div>
-   <table style="margin-top:12px"><thead><tr><th>Model</th><th class="r">IRR ekuitas ESCO / pelunasan dana</th></tr></thead><tbody>${evs.map(([k,e])=>`<tr class="${k===S.contract?"sel":""}"><td>${CONTRACTS[k].short}</td><td class="r ${!e.fund&&e.escoIRR!=null&&e.escoIRR<a.disc.v/100?"neg":""}">${e.fund?(e.payoff?`lunas th-${e.payoff}`:"belum lunas"):(e.escoIRR==null?"tidak tercapai":pct(e.escoIRR))}</td></tr>`).join("")}</tbody></table>
+   <table style="margin-top:12px;table-layout:fixed"><thead><tr><th style="width:38%">Model</th><th class="r" style="white-space:normal">IRR ESCO / lunas</th></tr></thead><tbody>${evs.map(([k,e])=>`<tr class="${k===S.contract?"sel":""}"><td>${CONTRACTS[k].short}</td><td class="r ${!e.fund&&e.escoIRR!=null&&e.escoIRR<a.disc.v/100?"neg":""}">${e.fund?(e.payoff?`lunas th-${e.payoff}`:"belum lunas"):(e.escoIRR==null?"tidak tercapai":pct(e.escoIRR))}</td></tr>`).join("")}</tbody></table>
    <p class="note" style="margin:8px 0 0">* PPA berisiko hukum tanpa wilayah usaha. ${badge(ST.SEC,"src:wilus")}</p>`;
   const base=r.npv, tests=[["Tarif listrik","tariff"],["CAPEX PV","capexPV"],["Iradiasi","H"],["Suku diskonto","disc"],["Konsumsi","loadMWh"],["O&M PV","omPV"]];
   const rows=tests.map(([lab,k])=>{ const run=f=>k==="tariff"?simulate(r.key,{tariff:r.tariff*f}).npv:simulate(r.key,{over:{[k]:a[k].v*f}}).npv; return {label:lab,lo:run(.8),hi:run(1.2)}; }).sort((x,y)=>Math.abs(y.hi-y.lo)-Math.abs(x.hi-x.lo));
@@ -358,12 +358,12 @@ function partnerSVG(){
   const N={seed:[110,46,"Penyedia modal","hibah - CSR - lunak"],fund:[330,46,"Dana Bergulir","jendela di BPDLH"],kom:[560,46,"Komite pengarah","LLDIKTI - kampus"],
     anc:[110,190,"Kampus jangkar","audit - pengadaan - O&M"],usr:[330,190,"Kampus pengguna","debitur - atap - data"],ver:[560,190,"Verifikator M&V","independen"],
     esco:[220,322,"ESCO / EPC","kontraktor / jalur B"],fin:[450,322,"Lembaga keuangan","mis. PT SMI"]};
-  const E=[["seed","fund","modal awal",.5,0],["kom","fund","persetujuan",.5,0],["fund","usr","pembiayaan",.38,30],["usr","fund","cicilan dari penghematan",.62,-46],["anc","usr","layanan",.5,0],["anc","esco","pengadaan agregat",.5,-6],["esco","usr","pasang PLTS",.55,26],["ver","usr","laporan M&V",.5,0],["fin","esco","pinjaman",.5,0]];
+  const E=[["seed","fund","modal awal",.5,0,"middle",-9],["kom","fund","persetujuan",.5,0,"middle",-9],["fund","usr","pembiayaan",.45,9,"start",4],["usr","fund","cicilan dari penghematan",.55,-9,"end",4],["anc","usr","layanan",.5,0,"middle",-9],["anc","esco","pengadaan agregat",.5,-10,"end",4],["esco","usr","pasang PLTS",.5,10,"start",4],["ver","usr","laporan M&V",.5,0,"middle",-9],["fin","esco","pinjaman",.5,0,"middle",-9]];
   let g=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#AED458"/></marker></defs>`;
-  E.forEach(([a,b,l,t,dx])=>{ const P=N[a],Q=N[b],ddx=Q[0]-P[0],ddy=Q[1]-P[1],d=Math.hypot(ddx,ddy),ux=ddx/d,uy=ddy/d, off=(a==="usr"&&b==="fund")?-14:(a==="fund"&&b==="usr")?14:0;
+  E.forEach(([a,b,l,t,dx,anc,dy])=>{ const P=N[a],Q=N[b],ddx=Q[0]-P[0],ddy=Q[1]-P[1],d=Math.hypot(ddx,ddy),ux=ddx/d,uy=ddy/d, off=(a==="usr"&&b==="fund")?-14:(a==="fund"&&b==="usr")?14:0;
     const x1=P[0]+ux*72+off,y1=P[1]+uy*28,x2=Q[0]-ux*76+off,y2=Q[1]-uy*30;
     g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${a==="usr"&&b==="fund"?"#AED458":"#3E6B4A"}" stroke-width="1.6" marker-end="url(#ah)"/>`;
-    if(l) g+=`<text x="${x1+(x2-x1)*t+dx}" y="${y1+(y2-y1)*t-4}" text-anchor="middle" font-size="10.5" fill="#BCBFB7">${l}</text>`; });
+    if(l) g+=`<text x="${(x1+(x2-x1)*t+dx).toFixed(1)}" y="${(y1+(y2-y1)*t+dy).toFixed(1)}" text-anchor="${anc}" font-size="10.5" fill="#BCBFB7" stroke="#0D2B24" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${l}</text>`; });
   Object.entries(N).forEach(([k,n])=>{ const main=k==="fund"||k==="anc";
     g+=`<rect x="${n[0]-72}" y="${n[1]-26}" width="144" height="52" rx="12" fill="${main?"#AED458":"#0A251F"}" stroke="${main?"#AED458":"#26302C"}"/><text x="${n[0]}" y="${n[1]-3}" text-anchor="middle" font-size="13" font-weight="500" fill="${main?"#07201B":"#FCFDFC"}" style="font-family:var(--f-display)">${n[2]}</text><text x="${n[0]}" y="${n[1]+14}" text-anchor="middle" font-size="10.5" fill="${main?"#2b4a1a":"#BCBFB7"}">${n[3]}</text>`; });
   return `<svg class="chart" viewBox="0 0 660 356" role="img" aria-label="Arsitektur jaringan LENTERA">${g}</svg>`;
@@ -403,7 +403,7 @@ function renderDampak(){
   ].join("");
   $("#imPerf").innerHTML=r.comps.length?vbars(r.yrs.map(o=>String(o.y)),[{name:"Terpakai",color:"#AED458",values:r.yrs.map(o=>o.used/1000)},{name:"Terbuang",color:"#E8907F",values:r.yrs.map(o=>o.curtail/1000)}],{fmt:v=>nf(v,0),h:240,skip:2,legend:[["Terpakai","#AED458"],["Terbuang","#E8907F"]]}):`<p class="note">Baseline tidak menghasilkan energi terbarukan.</p>`;
   const R=["ulm","itk"].map(readiness), sc=rr=>{const v=rr.filter(x=>x[1]!==null); return v.filter(x=>x[1]).length+"/"+v.length;};
-  const cell=v=>v===true?'<span class="pill p-ok">ya</span>':v===false?'<span class="pill p-no">belum</span>':'<span class="pill p-na">tidak diketahui</span>';
+  const cell=v=>v===true?'<span class="pill p-ok">ya</span>':v===false?'<span class="pill p-no">belum</span>':'<span class="pill p-na">tak diketahui</span>';
   $("#imReady").innerHTML=`<table><thead><tr><th>Kriteria</th><th>ULM</th><th>ITK</th></tr></thead><tbody>${R[0].map((x,i)=>`<tr><td>${x[0]}</td><td>${cell(x[1])}</td><td>${cell(R[1][i][1])}</td></tr>`).join("")}<tr><td><b style="font-weight:500">Skor</b> ${badge(ST.SIM,"calc:ready")}</td><td class="tnum"><b style="font-weight:500">${sc(R[0])}</b></td><td class="tnum"><b style="font-weight:500">${sc(R[1])}</b></td></tr></tbody></table>
    <p class="note" style="margin:10px 0 0">ITK unggul pada studi desain; ULM pada tata kelola BLU dan data GreenMetric. Keduanya belum punya data konsumsi terukur yang terbuka.</p>`;
 }
