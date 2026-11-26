@@ -210,17 +210,17 @@ function renderIndoMap(){
     const [x,y]=IP((big[0]+big[2])/2,(big[1]+big[3])/2), t=shortProv(p).toUpperCase(), w=tw(t,8)+t.length*.3; if(fits(x-w/2,y-8,w,9)) provL+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="8" fill="#ECE8DE" opacity=".6" letter-spacing=".04em">${t}</text>`; });
   g+=provL+caps+camps;
   g+=`</g><text x="${IX+16}" y="${IY+24}" font-size="13" font-weight="500" fill="#FCFDFC" style="font-family:var(--f-display)">${S0.isl.name}</text><text x="${IX+IW-16}" y="${IY+24}" text-anchor="end" font-size="9.5" fill="#BCBFB7">PROVINSI - IBU KOTA - KAMPUS</text></g>`;
-  // callouts
-  ISLANDS.forEach(isl=>{ const st=islandStats(isl.id), [ax,ay]=pj(isl.anchor[0],isl.anchor[1]), [lx,ly]=isl.label, top=ly<300, on=isl.id===sel;
-    const ty=top? ly : ly-18, ey=top? ly+30 : ly-40;
-    const statTxt=`${nf(st.t)} PT - ${st.n} PTN / ${nf(st.s)} PTS`, tw=8+Math.max(isl.name.length*10, statTxt.length*6.6);
-    const x1=Math.min(lx,ax), x2=Math.max(ax,lx+tw);
-    g+=`<g class="im-call${on?" on":""}" data-isl="${isl.id}" role="button" tabindex="-1"><g fill="none" stroke="#FCFDFC" stroke-width="1" opacity="${on?1:.6}"><line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${ax.toFixed(1)}" y2="${ey}"/><line x1="${x1.toFixed(1)}" y1="${ey}" x2="${x2.toFixed(1)}" y2="${ey}"/></g><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${on?5:4}" fill="#FCFDFC"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${on?10:8}" fill="none" stroke="#FCFDFC" stroke-opacity=".5"/><circle cx="${x1.toFixed(1)}" cy="${ey}" r="2.5" fill="#FCFDFC"/>
-      <text x="${lx+8}" y="${ty}" font-size="18" fill="${on?"#AED458":"#FCFDFC"}" style="font-family:var(--f-display);font-weight:500;letter-spacing:-.01em">${isl.name}</text>
-      <text x="${lx+8}" y="${ty+18}" font-size="11.5" fill="#ECE8DE" class="tnum">${nf(st.t)} PT - ${st.n} PTN / ${nf(st.s)} PTS</text></g>`; });
-  // pager
-  const idx=ISLANDS.findIndex(i=>i.id===sel)+1;
-  g+=`<text x="40" y="${H-18}" font-size="11" fill="#ECE8DE" class="tnum">0${idx}</text><line x1="62" x2="182" y1="${H-22}" y2="${H-22}" stroke="#ECE8DE" stroke-opacity=".35"/><line x1="62" x2="${62+120*idx/7}" y1="${H-22}" y2="${H-22}" stroke="#FCFDFC" stroke-width="1.8"/><text x="190" y="${H-18}" font-size="11" fill="#ECE8DE">07</text>`;
+  // callouts: L-shaped leaders; text sits beside the elbow (left by default, right if it would collide)
+  const CL=ISLANDS.map(isl=>{ const st=islandStats(isl.id), [ax,ay]=pj(isl.anchor[0],isl.anchor[1]), ly=isl.label[1], top=ly<300;
+    const statTxt=`${nf(st.t)} PT - ${st.n} PTN / ${nf(st.s)} PTS`, tw=12+Math.max(isl.name.length*8.6, statTxt.length*6.3);
+    return {isl,st,ax,ay,ly,top,statTxt,tw,dir:-1}; });
+  [true,false].forEach(row=>{ let end=-1e9; CL.filter(c=>c.top===row).sort((p,q)=>p.ax-q.ax).forEach(c=>{
+    if(c.ax-c.tw < end+14){ c.dir=1; end=c.ax+c.tw; } else { c.dir=-1; end=c.ax; } }); });
+  CL.forEach(({isl,st,ax,ay,ly,top,statTxt,tw,dir})=>{ const on=isl.id===sel;
+    const ty=top? ly : ly-18, ey=top? ly+30 : ly-40, xe=ax+dir*tw, tx=ax+dir*8, anc=dir<0?"end":"start";
+    g+=`<g class="im-call${on?" on":""}" data-isl="${isl.id}" role="button" tabindex="-1"><polyline points="${ax.toFixed(1)},${ay.toFixed(1)} ${ax.toFixed(1)},${ey} ${xe.toFixed(1)},${ey}" fill="none" stroke="#FCFDFC" stroke-width="1" stroke-linejoin="miter" opacity="${on?1:.6}"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${on?5:4}" fill="#FCFDFC"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${on?10:8}" fill="none" stroke="#FCFDFC" stroke-opacity=".5"/><circle cx="${xe.toFixed(1)}" cy="${ey}" r="2.5" fill="#FCFDFC"/>
+      <text x="${tx.toFixed(1)}" y="${ty}" text-anchor="${anc}" font-size="18" fill="${on?"#AED458":"#FCFDFC"}" style="font-family:var(--f-display);font-weight:500;letter-spacing:-.01em">${isl.name}</text>
+      <text x="${tx.toFixed(1)}" y="${ty+18}" text-anchor="${anc}" font-size="11.5" fill="#ECE8DE" class="tnum">${statTxt}</text></g>`; });
   if(!GEO.exact) g+=`<text x="${W-24}" y="${H-18}" text-anchor="end" font-size="10" fill="#BCBFB7">posisi titik kampus perkiraan</text>`;
   host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" class="im-svg" role="img" aria-label="Peta Indonesia: pulau, jumlah perguruan tinggi dan status energi kampus">${g}</svg>`;
   host.querySelectorAll("[data-isl]").forEach(el=>{ const go=()=>{ IM.sel=el.dataset.isl; IM.campus=null; renderIndoMap(); }; el.addEventListener("click",go); el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });

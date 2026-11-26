@@ -67,7 +67,7 @@ function donut(parts, center, sub){
   const tot=parts.reduce((s,p)=>s+p.value,0)||1, r=46, C=2*Math.PI*r; let off=0, g="";
   parts.forEach(p=>{ const len=C*p.value/tot; if(len>0.3) g+=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${p.color}" stroke-width="16" stroke-dasharray="${len-1.5} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${esc(p.label)}</title></circle>`; off+=len; });
   return `<div class="donut"><svg viewBox="0 0 120 120" style="width:128px;flex:none" role="img"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#0A251F" stroke-width="16"/>${g}<text x="60" y="58" text-anchor="middle" font-size="17" fill="#FCFDFC" style="font-family:var(--f-display)">${center||""}</text><text x="60" y="75" text-anchor="middle" font-size="10" fill="#BCBFB7">${sub||""}</text></svg>
-  <div class="lg">${parts.map(p=>`<span><span class="sw" style="background:${p.color}"></span>${esc(p.label)}<b>${pct(p.value/tot,0)}</b></span>`).join("")}</div></div>`;
+  <div class="lg">${parts.map(p=>`<span><span class="sw" style="background:${p.color}"></span><span class="lt">${esc(p.label)}</span><b>${pct(p.value/tot,0)}</b></span>`).join("")}</div></div>`;
 }
 function tornado(rows, base, fmt){
   const W=420, rh=30, L=118, R=14, H=rows.length*rh+26;
