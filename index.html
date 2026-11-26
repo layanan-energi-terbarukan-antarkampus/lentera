@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LENTERA</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<nav class="nav" aria-label="Navigasi utama">
+  <a href="#beranda" aria-label="LENTERA beranda"><img class="logo" src="assets/logo-dark.png" alt="LENTERA"></a>
+  <div class="links" id="navLinks"></div>
+  <a class="btn-pill btn-lime cta" href="#simulasi">Mulai simulasi</a>
+</nav>
+
+<!-- ============ BERANDA ============ -->
+<div id="home">
+  <section class="hero" id="hero">
+    <div class="stage">
+      <div class="sky"></div>
+      <div class="sun-glow"></div>
+      <svg class="word" id="wordSvg" aria-hidden="true"></svg>
+      <div class="hero3d" id="hero3d"></div>
+      <div class="stage-fade"></div>
+      <span class="stamp">Model 3D konseptual - pilot ULM</span>
+    </div>
+    <div class="hero-band">
+      <div class="hb-main">
+        <p class="eyebrow">Layanan Energi Terbarukan Antarkampus</p>
+        <h1>Menyalakan <em>transisi energi</em> di lingkungan kampus</h1>
+        <div class="row"><a class="btn-pill btn-lime" href="#peta">Jelajahi peta kampus →</a><a class="btn-pill btn-ghost" href="#alur">Lihat alur LENTERA</a></div>
+      </div>
+      <p class="hb-desc">Jaringan layanan energi terbarukan antarkampus: kampus jangkar melayani kampus lain, dana bergulir hijau membiayai proyek dari penghematan, dan verifikator independen memastikan setiap pembayaran sesuai energi yang dihasilkan.</p>
+      <aside class="fact" id="fact" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section class="home-sec">
+    <p class="eyebrow">Mengapa kampus butuh LENTERA</p>
+    <h2>Infrastruktur kampus sudah unggul. Energinya yang tertinggal.</h2>
+    <p class="lead">Empat fakta yang membentuk masalah. Yang terakhir adalah masalah yang langsung dijawab tahap pertama LENTERA.</p>
+    <div class="why" id="why"></div>
+  </section>
+
+  <section class="home-sec im-sec" id="sebaran">
+    <div class="im-head">
+      <div><p class="eyebrow">Sebaran - Indonesia</p><h2>Geografi transisi energi kampus</h2></div>
+      <p class="lead">Klik sebuah pulau untuk memperbesar provinsi, ibu kota dan kampusnya. Jumlah perguruan tinggi di bawah Kemdiktisaintek dari PDDikti 2025 (PT keagamaan di bawah Kemenag tidak termasuk). Status energi kampus hanya dari publikasi terbuka, jadi daftarnya belum lengkap.</p>
+    </div>
+    <div class="im-canvas" id="imCanvas"></div>
+    <div class="im-panel" id="imPanel"></div>
+    <p class="note im-foot">Warna pulau menunjukkan berapa kampus ber-PLTS yang ditemukan di publikasi terbuka, bukan kondisi seluruh kampus. "Belum ditemukan" berarti datanya belum terbuka, bukan berarti tidak ada. Pengelolaan energi terintegrasi berbasis kinerja dengan verifikasi independen, seperti yang ditawarkan LENTERA, belum ditemukan di publikasi kampus mana pun yang kami periksa.</p>
+  </section>
+
+  <section class="home-sec" id="alur">
+    <p class="eyebrow">Alur LENTERA</p>
+    <h2>Dari asesmen sampai replikasi, dalam satu kerangka kemitraan</h2>
+    <p class="lead">Setiap tahap punya halaman sendiri di platform ini. Klik untuk membukanya.</p>
+    <div class="flow" id="flow"></div>
+  </section>
+
+  <section class="home-sec">
+    <p class="eyebrow">Pilot dan pembanding</p>
+    <h2>Diuji di ULM, dibandingkan dengan ITK, dirancang untuk kampus mana pun</h2>
+    <div class="duo" id="duo" style="margin-top:22px"></div>
+  </section>
+
+  <footer class="footer">
+    <img src="assets/logo-dark.png" alt="LENTERA">
+    <span>Prototipe riset. Bukan sistem operasional, tanpa telemetri langsung. Angka simulasi selalu diberi label.</span>
+    <a href="#metodologi">Metodologi dan sumber →</a>
+  </footer>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div class="shell" id="shell">
+  <aside class="rail" id="rail" aria-label="Filter"></aside>
+  <main class="content">
+
+    <section class="page" id="peta">
+      <div class="phead"><div><p class="eyebrow">Peta kampus</p><h1 id="petaTitle">Peta 3D kampus</h1><div class="sub">Gedung, kandidat atap PV, dan aset usulan pada skenario aktif.</div></div>
+        <div class="row"><div class="seg" id="segView"><button data-v="3d" class="on">3D</button><button data-v="2d">Denah 2D</button></div><div class="seg" id="segTime"><button data-v="day" class="on">Siang</button><button data-v="dusk">Senja</button></div></div></div>
+      <div class="card"><div class="layers" id="layers"></div></div>
+      <div class="grid g21 stretch">
+        <div class="mapbox" id="mapbox" data-time="day">
+          <div class="sky"></div>
+          <div class="map3d" id="map3d"></div>
+          <div class="plan2d" id="plan2d"></div>
+          <div class="nogl" id="nogl">Peta 3D memerlukan WebGL dan koneksi internet untuk memuat Three.js. Gunakan Denah 2D.</div>
+          <span class="mapstamp">CONCEPTUAL 3D CAMPUS MODEL - NOT SURVEYED</span>
+          <div class="mapctl"><button id="mzIn" aria-label="Perbesar">+</button><button id="mzOut" aria-label="Perkecil">−</button><button id="mrL" aria-label="Putar kiri">⟲</button><button id="mrR" aria-label="Putar kanan">⟳</button><button id="mReset" aria-label="Atur ulang tampilan">⌂</button></div>
+          <div class="maplegend"><div><span class="sw" style="background:#E4E2DA"></span>Gedung (posisi konseptual)</div><div><span class="sw" style="background:#13284a;outline:1px solid #D99A35"></span>PV atap usulan</div><div><span class="sw" style="background:#D99A35"></span>Aset usulan: hub, BESS, biogas</div><div><span class="sw" style="background:#AED458"></span>Aliran energi usulan</div></div>
+          <div class="tip" id="tip"></div>
+        </div>
+        <div class="card" id="bldPanel"></div>
+      </div>
+      <p class="note">Seret untuk memutar, gulir untuk zoom, klik gedung untuk detail. Hanya keberadaan gedung yang bersumber dari publikasi; tata letak, bentuk dan tinggi tidak disurvei.</p>
+    </section>
+
+    <section class="page" id="asesmen">
+      <div class="phead"><div><p class="eyebrow">Asesmen dan portofolio</p><h1>Sumber daya dan teknologi yang cocok</h1><div class="sub">Tidak semua teknologi cocok untuk setiap kampus. Field yang belum ada datanya tidak dipakai untuk menilai.</div></div></div>
+      <div class="grid g2"><div class="card"><h3>Input asesmen <span class="hint">isi data asli bila tersedia</span></h3><div id="asInputs"></div></div><div class="card"><h3>Penyaringan kelayakan teknologi</h3><div id="asScreen"></div></div></div>
+      <div class="card"><div class="row"><h3 style="margin:0">Pola portofolio</h3><div class="sp"></div><div class="seg" id="segPort"></div></div><p class="note" id="portNote" style="margin:8px 0 0"></p></div>
+      <div class="grid g3" id="portCards"></div>
+    </section>
+
+    <section class="page" id="simulasi">
+      <div class="phead"><div><p class="eyebrow">Simulasi skenario</p><h1 id="simTitle">Simulasi</h1><div class="sub" id="simDesc"></div></div></div>
+      <div id="customBox"></div>
+      <div id="simWarn"></div>
+      <div class="grid g4" id="simKpi"></div>
+      <div class="grid g21">
+        <div class="card"><h3>Perbandingan skenario <span id="cmpBadge"></span></h3><div id="simCompare"></div><div class="tw" id="simTable"></div></div>
+        <div class="card"><h3>Asumsi <span class="hint">bisa diubah</span></h3><div id="simAssump"></div></div>
+      </div>
+      <div class="card"><details><summary>Rumus yang dipakai</summary><div id="simFormula" style="margin-top:10px"></div></details></div>
+    </section>
+
+    <section class="page" id="keuangan">
+      <div class="phead"><div><p class="eyebrow">Model keuangan</p><h1>Kelayakan finansial</h1><div class="sub" id="finSub"></div></div></div>
+      <div class="grid g5" id="finKpi"></div>
+      <div class="grid g112 stretch">
+        <div class="card"><h3>Struktur biaya <span id="bCost"></span></h3><div id="finCost"></div></div>
+        <div class="card"><h3>Pembagian manfaat <span id="bShare"></span></h3><div id="finShare"></div></div>
+        <div class="card"><h3>Arus kas tahunan <span class="hint">Rp juta</span></h3><div id="finCF"></div></div>
+      </div>
+      <div class="grid g3 stretch">
+        <div class="card"><h3>Model kontrak - NPV manfaat kampus <span id="bCtr"></span></h3><div id="finCtr"></div></div>
+        <div class="card"><h3>Sensitivitas NPV <span class="hint">tiap parameter ±20%</span></h3><div id="finTornado"></div></div>
+        <div class="card"><h3>Ringkasan pembiayaan <span id="bFin"></span></h3><div id="finFin"></div></div>
+      </div>
+      <div class="banner">Listrik PLTS atap yang masuk ke jaringan PLN tidak dihitung sebagai pendapatan atau pengurang tagihan (Permen ESDM No. 2/2024). Kuota PLTS atap PLN dan aturan yang berlaku wajib diverifikasi sebelum rekomendasi proyek final. <button class="sb sb-sec" data-ref="src:permen2-2024">Sumber</button></div>
+    </section>
+
+    <section class="page" id="kemitraan">
+      <div class="phead"><div><p class="eyebrow">Model kemitraan</p><h1>Kampus melayani kampus, penghematan membiayai kampus berikutnya</h1><div class="sub">Dua jalur pembiayaan berbasis kinerja yang saling melengkapi: dana bergulir antarkampus untuk kampus yang belum layak dibiayai pasar, dan kontrak ESCO untuk kampus yang sudah layak secara komersial. Keduanya tanpa jual-beli listrik.</div></div></div>
+      <div class="grid g12 stretch"><div class="card"><h3>Uji jalur pembiayaan</h3><div id="ctrPick"></div></div><div class="card"><h3>Arsitektur jaringan LENTERA</h3><div id="ptDiagram"></div></div></div>
+      <div class="card"><h3>Perbandingan jalur pembiayaan <span id="bCtr2"></span></h3><div class="tw" id="ctrTable"></div><div id="ctrNote" style="margin-top:10px"></div></div>
+      <div class="card"><h3>Dana bergulir antarkampus <span class="hint">berapa proyek dari modal awal</span></h3><div id="fundSim"></div></div>
+      <div class="card"><h3>Peran, risiko dan indikator kinerja</h3><div class="tw" id="ptRoles"></div></div>
+    </section>
+
+    <section class="page" id="dampak">
+      <div class="phead"><div><p class="eyebrow">Dampak dan laporan</p><h1>Dampak yang bisa diverifikasi</h1><div class="sub">Semua angka di bawah adalah estimasi sampai data terukur tersedia.</div></div></div>
+      <div class="grid g4" id="imKpi"></div>
+      <div class="grid g2"><div class="card"><h3>Energi terpakai vs terbuang per tahun <span class="hint">MWh</span></h3><div id="imPerf"></div></div><div class="card"><h3>Kesiapan replikasi <span class="hint">penilaian kualitatif</span></h3><div class="tw" id="imReady"></div></div></div>
+      <div class="card"><h3>Ekspor laporan</h3><p class="note" style="margin-top:0">Setiap laporan memuat sumber data, asumsi, metodologi dan keterbatasan. Penyimpanan file meminta konfirmasimu.</p>
+        <div class="row"><button class="btn pri" id="btnPdf">Unduh laporan PDF</button><button class="btn" id="btnCsv">Unduh CSV</button><button class="btn" id="btnCopy">Salin CSV</button><span class="note" id="expMsg"></span></div></div>
+    </section>
+
+    <section class="page" id="metodologi">
+      <div class="phead"><div><p class="eyebrow">Tentang dan metodologi</p><h1>Cara LENTERA bekerja, dan batasannya</h1></div></div>
+      <div class="grid g2"><div class="card"><h3>Tentang LENTERA</h3><div id="abAbout"></div></div><div class="card"><h3>Arsitektur data</h3><div id="abSchema"></div></div></div>
+      <div class="card"><h3>Sumber data</h3><div class="tw" id="abSources"></div></div>
+      <div class="grid g2"><div class="card"><h3>Data asli yang masih dibutuhkan</h3><div id="abNeeded"></div></div><div class="card"><h3>Keterbatasan</h3><div id="abLimits"></div></div></div>
+    </section>
+
+  </main>
+</div>
+
+<aside class="drawer" id="drawer" aria-live="polite"></aside>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+<script src="indomap.js"></script>
+<script type="module" src="scene3d.js"></script>
+</body>
+</html>
