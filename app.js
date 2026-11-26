@@ -19,7 +19,7 @@ const SBC = {[ST.ACT]:"sb-act",[ST.SEC]:"sb-sec",[ST.SIM]:"sb-sim",[ST.NA]:"sb-n
 const badge = (st, ref) => `<button class="sb ${SBC[st]}" data-ref="${ref||""}" title="Lihat sumber atau rumus">${st}</button>`;
 function toast(t){ const el=$("#toast"); el.textContent=t; el.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display="none",2600); }
 
-const PAGES = [["beranda","Beranda"],["peta","Peta kampus"],["asesmen","Asesmen"],["simulasi","Simulasi"],["keuangan","Keuangan"],["kemitraan","Kemitraan"],["dampak","Dampak"],["metodologi","Metodologi"]];
+const PAGES = [["beranda","Beranda"],["peta","Peta kampus"],["asesmen","Asesmen"],["simulasi","Simulasi"],["keuangan","Keuangan"],["kemitraan","Kemitraan"],["dampak","Dampak"]];
 const PERIODS = {y1:"Tahun ke-1", m1:"Per bulan", avg:"Rata-rata/th", life:"Umur proyek"};
 const PERIOD_LONG = {y1:"tahun operasi ke-1", m1:"per bulan pada tahun ke-1", avg:"rata-rata per tahun", life:"total umur proyek"};
 
